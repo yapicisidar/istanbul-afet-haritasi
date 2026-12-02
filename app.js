@@ -1,20 +1,14 @@
 // İstanbul Afet Hazırlık Haritası
-// Veriler OpenStreetMap'ten Overpass API ile tarayıcıda canlı çekilir.
+// Veriler OpenStreetMap'ten Overpass API ile çekilip data/points.json dosyasına kaydedildi.
+// Böylece harita dış bir sunucuya bağlı kalmadan hızlıca açılır.
 
 const LAYERS = [
-  { id: "hospital", label: "Hastaneler", color: "#e11d48", filter: '["amenity"="hospital"]' },
-  { id: "fire", label: "İtfaiye istasyonları", color: "#ea580c", filter: '["amenity"="fire_station"]' },
-  { id: "assembly", label: "Acil toplanma alanları", color: "#16a34a", filter: '["emergency"="assembly_point"]' },
+  { id: "hospital", label: "Hastaneler", singular: "Hastane", color: "#e11d48" },
+  { id: "fire", label: "İtfaiye istasyonları", singular: "İtfaiye", color: "#ea580c" },
+  { id: "assembly", label: "Acil toplanma alanları", singular: "Toplanma alanı", color: "#16a34a" },
 ];
 
-// Sunuculardan biri yoğunsa sıradakine geçilir.
-const OVERPASS_URLS = [
-  "https://overpass-api.de/api/interpreter",
-  "https://overpass.kumi.systems/api/interpreter",
-  "https://overpass.private.coffee/api/interpreter",
-];
-const CACHE_KEY = "afet-haritasi-v1";
-const CACHE_TTL = 24 * 60 * 60 * 1000; // 1 gün
+const DATA_URL = "data/points.json";
 
 const map = L.map("map").setView([41.015, 28.979], 11);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -26,49 +20,10 @@ const data = {};      // id -> [{lat, lon, name}]
 const groups = {};    // id -> L.markerClusterGroup
 let selection = null; // seçilen nokta + çizgiler
 
-function buildQuery() {
-  const parts = LAYERS.map((l) => `nwr${l.filter}(area.ist);`).join("\n");
-  return `[out:json][timeout:60];
-area["name"="İstanbul"]["admin_level"="4"]->.ist;
-(
-${parts}
-);
-out center tags;`;
-}
-
 async function loadData() {
-  const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
-  if (cached && Date.now() - cached.time < CACHE_TTL) return cached.elements;
-
-  let json = null;
-  let lastError = null;
-  for (const url of OVERPASS_URLS) {
-    try {
-      const res = await fetch(url, {
-        method: "POST",
-        body: "data=" + encodeURIComponent(buildQuery()),
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      });
-      if (!res.ok) throw new Error(`Overpass hatası (${url}): ${res.status}`);
-      json = await res.json();
-      break;
-    } catch (err) {
-      lastError = err;
-      console.warn(err);
-    }
-  }
-  if (!json) throw lastError;
-  try {
-    localStorage.setItem(CACHE_KEY, JSON.stringify({ time: Date.now(), elements: json.elements }));
-  } catch (_) { /* depolama doluysa önbelleği atla */ }
-  return json.elements;
-}
-
-function classify(tags) {
-  if (tags.amenity === "hospital") return "hospital";
-  if (tags.amenity === "fire_station") return "fire";
-  if (tags.emergency === "assembly_point") return "assembly";
-  return null;
+  const res = await fetch(DATA_URL);
+  if (!res.ok) throw new Error(`Veri dosyası yüklenemedi: ${res.status}`);
+  return res.json();
 }
 
 function icon(color, size = 14) {
@@ -79,16 +34,12 @@ function icon(color, size = 14) {
   });
 }
 
-function render(elements) {
+function render(points) {
   LAYERS.forEach((l) => (data[l.id] = []));
-  for (const el of elements) {
-    const tags = el.tags || {};
-    const type = classify(tags);
-    const lat = el.lat ?? el.center?.lat;
-    const lon = el.lon ?? el.center?.lon;
-    if (!type || lat == null) continue;
-    const fallback = LAYERS.find((l) => l.id === type).label.replace(/lar$|ler$/, "");
-    data[type].push({ lat, lon, name: tags.name || fallback });
+  for (const p of points) {
+    const layer = LAYERS.find((l) => l.id === p.t);
+    if (!layer) continue;
+    data[p.t].push({ lat: p.lat, lon: p.lon, name: p.name || layer.singular });
   }
 
   const layersEl = document.getElementById("layers");
@@ -139,7 +90,7 @@ function select(lat, lon) {
     const li = document.createElement("li");
     li.innerHTML = `<span class="dist">${Geo.formatDistance(n.d)}</span>
       <span class="dot" style="display:inline-block;background:${l.color}"></span>
-      ${l.label.replace(/lar$|ler$/, "")}<br><span class="name">${escapeHtml(n.name)}</span>`;
+      ${l.singular}<br><span class="name">${escapeHtml(n.name)}</span>`;
     li.style.cursor = "pointer";
     li.addEventListener("click", () => map.setView([n.lat, n.lon], 16));
     list.appendChild(li);
@@ -174,9 +125,9 @@ document.getElementById("locate").addEventListener("click", () => {
 
 const statusEl = document.getElementById("status");
 loadData()
-  .then((elements) => {
-    render(elements);
-    statusEl.textContent = "Veriler yüklendi. Haritada bir noktaya tıklayın.";
+  .then((json) => {
+    render(json.points);
+    statusEl.textContent = `Veriler yüklendi (OpenStreetMap, ${json.date}). Haritada bir noktaya tıklayın.`;
   })
   .catch((err) => {
     console.error(err);

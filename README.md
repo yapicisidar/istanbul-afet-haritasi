@@ -6,7 +6,7 @@ Deprem gibi bir afet anında "bana en yakın hastane, itfaiye ve toplanma alanı
 
 ## Özellikler
 
-- **Canlı açık veri:** Hastane, itfaiye istasyonu ve acil toplanma alanları OpenStreetMap'ten (Overpass API) anlık çekilir.
+- **Açık veri:** 437 hastane, 129 itfaiye istasyonu ve 220 acil toplanma alanı OpenStreetMap'ten (Overpass API) çekilip `data/points.json` dosyasına kaydedildi. Harita bu sayede dış sunucuya bağlı kalmadan hızlı açılır.
 - **En yakın nokta analizi:** Haritada tıklanan noktaya ya da kullanıcının konumuna en yakın tesisler Haversine formülüyle hesaplanır, mesafeleri gösterilir ve haritada çizgiyle işaretlenir.
 - **Koordinat dönüşümü:** Seçilen nokta WGS84 ondalık derece, derece-dakika-saniye ve **UTM** (dilim, sağa ve yukarı değerleri) olarak gösterilir. UTM dönüşümü hazır kütüphane kullanılmadan Snyder (USGS) formülleriyle yazıldı ve Krüger serisiyle milimetre düzeyinde doğrulandı.
 - **Katman yönetimi:** Katmanlar açılıp kapatılabilir, yoğun bölgelerde noktalar kümelenir.
@@ -27,7 +27,8 @@ Deprem gibi bir afet anında "bana en yakın hastane, itfaiye ve toplanma alanı
 index.html   Sayfa iskeleti
 style.css    Tasarım
 geo.js       Jeodezik hesaplar (mesafe, DMS, UTM)
-app.js       Harita, veri çekme ve en yakın nokta analizi
+app.js       Harita, veri yükleme ve en yakın nokta analizi
+data/points.json  OpenStreetMap'ten derlenen noktalar
 ```
 
 ## Çalıştırma
