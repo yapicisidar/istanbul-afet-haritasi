@@ -7,7 +7,12 @@ const LAYERS = [
   { id: "assembly", label: "Acil toplanma alanları", color: "#16a34a", filter: '["emergency"="assembly_point"]' },
 ];
 
-const OVERPASS_URL = "https://overpass-api.de/api/interpreter";
+// Sunuculardan biri yoğunsa sıradakine geçilir.
+const OVERPASS_URLS = [
+  "https://overpass-api.de/api/interpreter",
+  "https://overpass.kumi.systems/api/interpreter",
+  "https://overpass.private.coffee/api/interpreter",
+];
 const CACHE_KEY = "afet-haritasi-v1";
 const CACHE_TTL = 24 * 60 * 60 * 1000; // 1 gün
 
@@ -35,13 +40,24 @@ async function loadData() {
   const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
   if (cached && Date.now() - cached.time < CACHE_TTL) return cached.elements;
 
-  const res = await fetch(OVERPASS_URL, {
-    method: "POST",
-    body: "data=" + encodeURIComponent(buildQuery()),
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-  });
-  if (!res.ok) throw new Error(`Overpass hatası: ${res.status}`);
-  const json = await res.json();
+  let json = null;
+  let lastError = null;
+  for (const url of OVERPASS_URLS) {
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        body: "data=" + encodeURIComponent(buildQuery()),
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      });
+      if (!res.ok) throw new Error(`Overpass hatası (${url}): ${res.status}`);
+      json = await res.json();
+      break;
+    } catch (err) {
+      lastError = err;
+      console.warn(err);
+    }
+  }
+  if (!json) throw lastError;
   try {
     localStorage.setItem(CACHE_KEY, JSON.stringify({ time: Date.now(), elements: json.elements }));
   } catch (_) { /* depolama doluysa önbelleği atla */ }
