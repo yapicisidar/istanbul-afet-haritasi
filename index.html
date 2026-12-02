@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>İstanbul Afet Hazırlık Haritası</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <aside id="panel">
+    <header>
+      <h1>İstanbul Afet Hazırlık Haritası</h1>
+      <p class="sub">Haritada bir noktaya tıklayın veya konumunuzu kullanın. Size en yakın hastane, itfaiye ve toplanma alanını görün.</p>
+    </header>
+
+    <section>
+      <h2>Katmanlar</h2>
+      <div id="layers"></div>
+      <p id="status" class="muted">Veriler yükleniyor…</p>
+    </section>
+
+    <section>
+      <button id="locate">📍 Konumumu kullan</button>
+    </section>
+
+    <section id="nearest" hidden>
+      <h2>En yakın noktalar</h2>
+      <ul id="nearest-list"></ul>
+    </section>
+
+    <section id="coords" hidden>
+      <h2>Seçilen noktanın koordinatları</h2>
+      <table>
+        <tr><th>Enlem / Boylam (WGS84)</th><td id="c-dd"></td></tr>
+        <tr><th>Derece-dakika-saniye</th><td id="c-dms"></td></tr>
+        <tr><th>UTM</th><td id="c-utm"></td></tr>
+      </table>
+    </section>
+
+    <footer class="muted">
+      Veri: © OpenStreetMap katkıcıları (Overpass API). OSM verisi eksik olabilir.
+      Resmî toplanma alanları için <a href="https://www.turkiye.gov.tr/afet-ve-acil-durum-yonetimi-acil-toplanma-alani-sorgulama" target="_blank" rel="noopener">e-Devlet / AFAD</a> sorgusunu kullanın.
+    </footer>
+  </aside>
+
+  <main id="map"></main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script src="geo.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
