@@ -1,11 +1,11 @@
-// İstanbul Afet Hazırlık Haritası
-// Veriler OpenStreetMap'ten Overpass API ile çekilip data/points.json dosyasına kaydedildi.
-// Böylece harita dış bir sunucuya bağlı kalmadan hızlıca açılır.
+// Istanbul Disaster Preparedness Map
+// Points were fetched from OpenStreetMap via the Overpass API and stored in data/points.json,
+// so the map loads fast without depending on an external server.
 
 const LAYERS = [
-  { id: "hospital", label: "Hastaneler", singular: "Hastane", color: "#e11d48" },
-  { id: "fire", label: "İtfaiye istasyonları", singular: "İtfaiye", color: "#ea580c" },
-  { id: "assembly", label: "Acil toplanma alanları", singular: "Toplanma alanı", color: "#16a34a" },
+  { id: "hospital", label: "Hospitals", singular: "Hospital", color: "#e11d48" },
+  { id: "fire", label: "Fire stations", singular: "Fire station", color: "#ea580c" },
+  { id: "assembly", label: "Emergency assembly points", singular: "Assembly point", color: "#16a34a" },
 ];
 
 const DATA_URL = "data/points.json";
@@ -13,16 +13,16 @@ const DATA_URL = "data/points.json";
 const map = L.map("map").setView([41.015, 28.979], 11);
 L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19,
-  attribution: "&copy; OpenStreetMap katkıcıları",
+  attribution: "&copy; OpenStreetMap contributors",
 }).addTo(map);
 
 const data = {};      // id -> [{lat, lon, name}]
 const groups = {};    // id -> L.markerClusterGroup
-let selection = null; // seçilen nokta + çizgiler
+let selection = null; // selected point + connecting lines
 
 async function loadData() {
   const res = await fetch(DATA_URL);
-  if (!res.ok) throw new Error(`Veri dosyası yüklenemedi: ${res.status}`);
+  if (!res.ok) throw new Error(`Could not load data file: ${res.status}`);
   return res.json();
 }
 
@@ -47,7 +47,7 @@ function render(points) {
     const group = L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 40 });
     for (const p of data[l.id]) {
       L.marker([p.lat, p.lon], { icon: icon(l.color) })
-        .bindPopup(`<b>${escapeHtml(p.name)}</b><br>${l.label}`)
+        .bindPopup(`<b>${escapeHtml(p.name)}</b><br>${l.singular}`)
         .addTo(group);
     }
     group.addTo(map);
@@ -99,9 +99,9 @@ function select(lat, lon) {
 
   const utm = Geo.toUTM(lat, lon);
   document.getElementById("c-dd").textContent = `${lat.toFixed(6)}, ${lon.toFixed(6)}`;
-  document.getElementById("c-dms").textContent = `${Geo.toDMS(lat, "K", "G")}  ${Geo.toDMS(lon, "D", "B")}`;
+  document.getElementById("c-dms").textContent = `${Geo.toDMS(lat, "N", "S")}  ${Geo.toDMS(lon, "E", "W")}`;
   document.getElementById("c-utm").textContent =
-    `Dilim ${utm.zone}${utm.hemisphere}  Sağa: ${utm.easting.toFixed(2)} m  Yukarı: ${utm.northing.toFixed(2)} m`;
+    `Zone ${utm.zone}${utm.hemisphere}  E: ${utm.easting.toFixed(2)} m  N: ${utm.northing.toFixed(2)} m`;
   document.getElementById("coords").hidden = false;
 }
 
@@ -112,14 +112,14 @@ function escapeHtml(s) {
 map.on("click", (e) => select(e.latlng.lat, e.latlng.lng));
 
 document.getElementById("locate").addEventListener("click", () => {
-  if (!navigator.geolocation) return alert("Tarayıcınız konum özelliğini desteklemiyor.");
+  if (!navigator.geolocation) return alert("Your browser does not support geolocation.");
   navigator.geolocation.getCurrentPosition(
     (pos) => {
       const { latitude, longitude } = pos.coords;
       map.setView([latitude, longitude], 14);
       select(latitude, longitude);
     },
-    () => alert("Konum alınamadı. Haritaya tıklayarak da nokta seçebilirsiniz.")
+    () => alert("Could not get your location. You can also click on the map to pick a point.")
   );
 });
 
@@ -127,9 +127,9 @@ const statusEl = document.getElementById("status");
 loadData()
   .then((json) => {
     render(json.points);
-    statusEl.textContent = `Veriler yüklendi (OpenStreetMap, ${json.date}). Haritada bir noktaya tıklayın.`;
+    statusEl.textContent = `Data loaded (OpenStreetMap, ${json.date}). Click anywhere on the map.`;
   })
   .catch((err) => {
     console.error(err);
-    statusEl.textContent = "Veriler yüklenemedi. Sayfayı yenileyip tekrar deneyin.";
+    statusEl.textContent = "Could not load data. Please refresh the page.";
   });

@@ -1,46 +1,46 @@
-# İstanbul Afet Hazırlık Haritası
+# Istanbul Disaster Preparedness Map
 
-Deprem gibi bir afet anında "bana en yakın hastane, itfaiye ve toplanma alanı nerede?" sorusuna tek tıkla cevap veren interaktif web haritası.
+An interactive web map that answers the first question after an earthquake in one click: *"Where is the nearest hospital, fire station and emergency assembly point?"*
 
-🔗 **Canlı demo:** https://yapicisidar.github.io/istanbul-afet-haritasi/
+🔗 **Live demo:** https://yapicisidar.github.io/istanbul-afet-haritasi/
 
-## Özellikler
+## Features
 
-- **Açık veri:** 437 hastane, 129 itfaiye istasyonu ve 220 acil toplanma alanı OpenStreetMap'ten (Overpass API) çekilip `data/points.json` dosyasına kaydedildi. Harita bu sayede dış sunucuya bağlı kalmadan hızlı açılır.
-- **En yakın nokta analizi:** Haritada tıklanan noktaya ya da kullanıcının konumuna en yakın tesisler Haversine formülüyle hesaplanır, mesafeleri gösterilir ve haritada çizgiyle işaretlenir.
-- **Koordinat dönüşümü:** Seçilen nokta WGS84 ondalık derece, derece-dakika-saniye ve **UTM** (dilim, sağa ve yukarı değerleri) olarak gösterilir. UTM dönüşümü hazır kütüphane kullanılmadan Snyder (USGS) formülleriyle yazıldı ve Krüger serisiyle milimetre düzeyinde doğrulandı.
-- **Katman yönetimi:** Katmanlar açılıp kapatılabilir, yoğun bölgelerde noktalar kümelenir.
-- **Mobil uyumlu**, kurulum gerektirmez, tamamen tarayıcıda çalışır.
+- **Open data:** 437 hospitals, 129 fire stations and 220 emergency assembly points collected from OpenStreetMap (Overpass API) and stored in `data/points.json`, so the map loads fast without depending on an external server.
+- **Nearest-facility analysis:** For a clicked point or the user's location, the nearest facilities are found with the Haversine formula, listed with distances and connected on the map.
+- **Coordinate conversion:** The selected point is shown in WGS84 decimal degrees, degrees-minutes-seconds and **UTM** (zone, easting, northing). The UTM conversion is implemented from scratch with Snyder's (USGS) formulas, without a library, and verified against the Krüger series to millimetre level.
+- **Layer control:** Layers can be toggled; markers are clustered in dense areas.
+- **Mobile friendly**, no installation, runs entirely in the browser.
 
-## Kullanılan teknolojiler
+## Tech stack
 
-| Alan | Teknoloji |
+| Area | Technology |
 |---|---|
-| Harita | [Leaflet](https://leafletjs.com/), Leaflet.markercluster |
-| Veri | OpenStreetMap, Overpass API |
-| Jeodezi | Haversine mesafesi, WGS84 → UTM (Transverse Mercator) |
-| Arayüz | HTML, CSS, JavaScript |
+| Mapping | [Leaflet](https://leafletjs.com/), Leaflet.markercluster |
+| Data | OpenStreetMap, Overpass API |
+| Geodesy | Haversine distance, WGS84 → UTM (Transverse Mercator) |
+| Frontend | HTML, CSS, JavaScript |
 
-## Dosya yapısı
+## Project structure
 
 ```
-index.html   Sayfa iskeleti
-style.css    Tasarım
-geo.js       Jeodezik hesaplar (mesafe, DMS, UTM)
-app.js       Harita, veri yükleme ve en yakın nokta analizi
-data/points.json  OpenStreetMap'ten derlenen noktalar
+index.html        Page layout
+style.css         Styling
+geo.js            Geodetic calculations (distance, DMS, UTM)
+app.js            Map, data loading and nearest-facility analysis
+data/points.json  Points compiled from OpenStreetMap
 ```
 
-## Çalıştırma
+## Running locally
 
-Depoyu indirip `index.html` dosyasını bir yerel sunucu üzerinden açmanız yeterli. Ya da doğrudan canlı demoyu kullanabilirsiniz.
+Clone the repository and serve `index.html` with any local web server, or simply use the live demo.
 
-## Uyarı
+## Disclaimer
 
-OpenStreetMap gönüllüler tarafından oluşturulur, veriler eksik olabilir. Resmî acil toplanma alanınızı öğrenmek için [e-Devlet / AFAD sorgusunu](https://www.turkiye.gov.tr/afet-ve-acil-durum-yonetimi-acil-toplanma-alani-sorgulama) kullanın.
+OpenStreetMap is built by volunteers and its data may be incomplete. To find your official emergency assembly point in Türkiye, use the [e-Devlet / AFAD lookup](https://www.turkiye.gov.tr/afet-ve-acil-durum-yonetimi-acil-toplanma-alani-sorgulama).
 
-## Proje sahibi
+## Author
 
-Sidar Muhammed Yapıcı, Harita Mühendisliği, Yıldız Teknik Üniversitesi
+Sidar Muhammed Yapıcı, Geomatics Engineering, Yıldız Technical University
 
-Veri: © OpenStreetMap katkıcıları, ODbL lisansı.
+Data: © OpenStreetMap contributors, ODbL.

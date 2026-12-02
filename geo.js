@@ -1,9 +1,9 @@
-// Jeodezik yardımcı fonksiyonlar (kütüphane kullanmadan).
+// Geodetic helper functions (no external library).
 const Geo = (() => {
-  const R = 6371008.8; // Ortalama yer yarıçapı (m)
+  const R = 6371008.8; // Mean Earth radius (m)
   const rad = (d) => (d * Math.PI) / 180;
 
-  // İki nokta arası büyük daire mesafesi (Haversine), metre.
+  // Great-circle distance between two points (Haversine), in metres.
   function haversine(lat1, lon1, lat2, lon2) {
     const dLat = rad(lat2 - lat1);
     const dLon = rad(lon2 - lon1);
@@ -12,7 +12,7 @@ const Geo = (() => {
     return 2 * R * Math.asin(Math.sqrt(a));
   }
 
-  // Ondalık dereceyi derece-dakika-saniyeye çevirir.
+  // Converts decimal degrees to degrees-minutes-seconds.
   function toDMS(deg, pos, neg) {
     const h = deg >= 0 ? pos : neg;
     const a = Math.abs(deg);
@@ -23,7 +23,7 @@ const Geo = (() => {
     return `${d}° ${String(m).padStart(2, "0")}′ ${s.toFixed(2).padStart(5, "0")}″ ${h}`;
   }
 
-  // WGS84 enlem/boylamdan UTM'ye dönüşüm (Snyder, USGS PP 1395 formülleri).
+  // WGS84 lat/lon to UTM (Snyder, USGS Professional Paper 1395).
   function toUTM(lat, lon) {
     const a = 6378137.0;
     const f = 1 / 298.257223563;

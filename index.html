@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>İstanbul Afet Hazırlık Haritası</title>
+  <title>Istanbul Disaster Preparedness Map</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
@@ -12,37 +12,37 @@
 <body>
   <aside id="panel">
     <header>
-      <h1>İstanbul Afet Hazırlık Haritası</h1>
-      <p class="sub">Haritada bir noktaya tıklayın veya konumunuzu kullanın. Size en yakın hastane, itfaiye ve toplanma alanını görün.</p>
+      <h1>Istanbul Disaster Preparedness Map</h1>
+      <p class="sub">Click anywhere on the map or use your location to find the nearest hospital, fire station and emergency assembly point.</p>
     </header>
 
     <section>
-      <h2>Katmanlar</h2>
+      <h2>Layers</h2>
       <div id="layers"></div>
-      <p id="status" class="muted">Veriler yükleniyor…</p>
+      <p id="status" class="muted">Loading data…</p>
     </section>
 
     <section>
-      <button id="locate">📍 Konumumu kullan</button>
+      <button id="locate">📍 Use my location</button>
     </section>
 
     <section id="nearest" hidden>
-      <h2>En yakın noktalar</h2>
+      <h2>Nearest facilities</h2>
       <ul id="nearest-list"></ul>
     </section>
 
     <section id="coords" hidden>
-      <h2>Seçilen noktanın koordinatları</h2>
+      <h2>Coordinates of selected point</h2>
       <table>
-        <tr><th>Enlem / Boylam (WGS84)</th><td id="c-dd"></td></tr>
-        <tr><th>Derece-dakika-saniye</th><td id="c-dms"></td></tr>
+        <tr><th>Lat / Lon (WGS84)</th><td id="c-dd"></td></tr>
+        <tr><th>Degrees-minutes-seconds</th><td id="c-dms"></td></tr>
         <tr><th>UTM</th><td id="c-utm"></td></tr>
       </table>
     </section>
 
     <footer class="muted">
-      Veri: © OpenStreetMap katkıcıları (ODbL). OSM verisi eksik olabilir.
-      Resmî toplanma alanları için <a href="https://www.turkiye.gov.tr/afet-ve-acil-durum-yonetimi-acil-toplanma-alani-sorgulama" target="_blank" rel="noopener">e-Devlet / AFAD</a> sorgusunu kullanın.
+      Data: © OpenStreetMap contributors (ODbL). OSM data may be incomplete.
+      For official assembly points in Türkiye, use the <a href="https://www.turkiye.gov.tr/afet-ve-acil-durum-yonetimi-acil-toplanma-alani-sorgulama" target="_blank" rel="noopener">e-Devlet / AFAD lookup</a>.
     </footer>
   </aside>
 
@@ -50,7 +50,7 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-  <script src="geo.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="geo.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>
